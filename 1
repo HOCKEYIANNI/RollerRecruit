@@ -1,0 +1,1106 @@
+import React, { useState } from 'react';
+import { Search, Plus, Send, Users, MessageCircle, ArrowRight, Lock, CreditCard, Shield } from 'lucide-react';
+
+const App = () => {
+  const [currentPage, setCurrentPage] = useState('landing');
+  const [userType, setUserType] = useState('player');
+  const [currentView, setCurrentView] = useState('home');
+  const [hasPaid, setHasPaid] = useState(false);
+  const [selectedCollege, setSelectedCollege] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [isCoach, setIsCoach] = useState(false);
+  const [coachEmail, setCoachEmail] = useState('');
+  const [coachPassword, setCoachPassword] = useState('');
+  const [loggedInCoach, setLoggedInCoach] = useState(null);
+  
+  const ADMIN_PASSWORD = 'admin123';
+  
+  const [coachAccounts, setCoachAccounts] = useState([
+    {
+      id: 1,
+      email: 'coach@ucberkeley.edu',
+      password: 'berkeley123',
+      collegeId: 1,
+      collegeName: 'University of California'
+    },
+    {
+      id: 2,
+      email: 'coach@asu.edu',
+      password: 'asu123',
+      collegeId: 2,
+      collegeName: 'Arizona State University'
+    }
+  ]);
+  
+  const [players, setPlayers] = useState([
+    {
+      id: 1,
+      name: "Alex Johnson",
+      height: "5'11\"",
+      weight: 175,
+      gradYear: 2025,
+      position: "Forward",
+      shotHand: "Right",
+      location: "Los Angeles, CA",
+      currentTeam: "LA Thunder",
+      iceTeam: "Valley Hawks AAA",
+      videoUrl: "https://youtube.com/sample",
+      bio: "Competitive forward with 8 years of roller hockey experience."
+    }
+  ]);
+  
+  const [colleges, setColleges] = useState([
+    {
+      id: 1,
+      name: "University of California",
+      logo: "🐻",
+      logoImage: "",
+      coach: "Coach Mike Davis",
+      location: "Berkeley, CA",
+      division: "Division I",
+      description: "Premier roller hockey program with multiple championships.",
+      facilities: "State-of-the-art roller rink, training center",
+      roster: "22 players",
+      championships: "3x National Champions",
+      season: "August - April"
+    },
+    {
+      id: 2,
+      name: "Arizona State University",
+      logo: "😈",
+      logoImage: "",
+      coach: "Coach Sarah Martinez",
+      location: "Tempe, AZ",
+      division: "Division I",
+      description: "Top division program focused on student-athlete development.",
+      facilities: "Professional inline facility",
+      roster: "20 players",
+      championships: "5x Conference Champions",
+      season: "September - March"
+    }
+  ]);
+
+  const [newCollege, setNewCollege] = useState({
+    name: "", logo: "", logoImage: "", coach: "", location: "", division: "",
+    description: "", facilities: "", roster: "", championships: "", season: "",
+    coachEmail: "", coachPassword: ""
+  });
+
+  const [messages, setMessages] = useState([]);
+  const [searchFilters, setSearchFilters] = useState({ position: 'all', gradYear: 'all' });
+  const [newPlayer, setNewPlayer] = useState({
+    name: "", height: "", weight: "", gradYear: "", position: "", 
+    shotHand: "", location: "", currentTeam: "", iceTeam: "", 
+    videoUrl: "", bio: ""
+  });
+
+  const positions = ["Forward", "Defense", "Goalie"];
+  const years = [2025, 2026, 2027, 2028];
+  const hands = ["Left", "Right"];
+
+  const filteredPlayers = players.filter(p => {
+    if (searchFilters.position !== 'all' && p.position !== searchFilters.position) return false;
+    if (searchFilters.gradYear !== 'all' && p.gradYear !== parseInt(searchFilters.gradYear)) return false;
+    return true;
+  });
+
+  const handleStripePayment = () => {
+    alert('Stripe payment integration ready. You will integrate your Stripe keys in production.');
+    setHasPaid(true);
+  };
+
+  const handleAdminLogin = () => {
+    if (adminPassword === ADMIN_PASSWORD) {
+      setIsAdmin(true);
+      setUserType('admin');
+      setCurrentPage('app');
+      setCurrentView('home');
+      setAdminPassword('');
+    } else {
+      alert('Incorrect password!');
+    }
+  };
+
+  const handleCoachLogin = () => {
+    const coach = coachAccounts.find(c => c.email === coachEmail && c.password === coachPassword);
+    if (coach) {
+      setIsCoach(true);
+      setLoggedInCoach(coach);
+      setUserType('coach');
+      setCurrentPage('app');
+      setCurrentView('home');
+      setCoachEmail('');
+      setCoachPassword('');
+    } else {
+      alert('Incorrect email or password!');
+    }
+  };
+
+  const handleCreateCollege = () => {
+    if (newCollege.name && newCollege.coach && newCollege.location) {
+      setColleges([...colleges, { ...newCollege, id: colleges.length + 1 }]);
+      setNewCollege({
+        name: "", logo: "", logoImage: "", coach: "", location: "", division: "",
+        description: "", facilities: "", roster: "", championships: "", season: ""
+      });
+      setCurrentView('home');
+      alert('College program added successfully!');
+    } else {
+      alert('Please fill in required fields');
+    }
+  };
+
+  const handleDeleteCollege = (id) => {
+    if (window.confirm('Are you sure you want to delete this college?')) {
+      setColleges(colleges.filter(c => c.id !== id));
+    }
+  };
+
+  const handleCreatePlayer = () => {
+    if (newPlayer.name && newPlayer.height && newPlayer.weight && newPlayer.gradYear) {
+      setPlayers([...players, { ...newPlayer, id: players.length + 1, weight: parseInt(newPlayer.weight), gradYear: parseInt(newPlayer.gradYear) }]);
+      setNewPlayer({ name: "", height: "", weight: "", gradYear: "", position: "", shotHand: "", location: "", currentTeam: "", iceTeam: "", videoUrl: "", bio: "" });
+      setCurrentView('home');
+    }
+  };
+
+  const handleSendMessage = (recipientName, senderName) => {
+    setMessages([...messages, { 
+      from: senderName, 
+      to: recipientName, 
+      message: `Hi ${recipientName}, I'm interested in learning more!`,
+      timestamp: new Date().toLocaleString()
+    }]);
+    alert(`Message sent to ${recipientName}!`);
+  };
+
+  if (currentPage === 'landing') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900">
+        <nav className="bg-black bg-opacity-50 backdrop-blur-md border-b border-blue-400 shadow-lg">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                  <Users className="text-white" size={24} />
+                </div>
+                <h1 className="text-2xl font-bold text-white">RollerRecruit</h1>
+              </div>
+              <button
+                onClick={() => setCurrentPage('admin-login')}
+                className="text-blue-200 hover:text-white text-sm flex items-center gap-2"
+              >
+                <Shield size={16} /> Admin
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div className="relative h-screen flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/70 z-10"></div>
+          <div className="absolute inset-0 flex items-center justify-center opacity-20">
+            <div className="text-white text-9xl">🏒</div>
+          </div>
+
+          <div className="relative z-20 text-center px-6 max-w-5xl">
+            <h1 className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight leading-tight">
+              THE FUTURE OF
+              <span className="block bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                COLLEGE ROLLER
+              </span>
+            </h1>
+            <p className="text-xl md:text-2xl text-blue-100 mb-12 max-w-3xl mx-auto">
+              Connect with top college roller hockey programs and take your game to the next level
+            </p>
+
+            <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
+              <button
+                onClick={() => {
+                  setUserType('player');
+                  setCurrentPage('signup');
+                }}
+                className="group bg-gradient-to-r from-blue-500 to-blue-600 text-white px-10 py-5 rounded-xl text-xl font-bold hover:from-blue-600 hover:to-blue-700 transition-all shadow-2xl flex items-center gap-3 hover:scale-105 transform"
+              >
+                Player Sign Up
+                <ArrowRight className="group-hover:translate-x-1 transition-transform" size={24} />
+              </button>
+
+              <button
+                onClick={() => setCurrentPage('colleges')}
+                className="group bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-5 rounded-xl text-xl font-bold hover:from-purple-600 hover:to-pink-600 transition-all shadow-2xl flex items-center gap-3 hover:scale-105 transform"
+              >
+                View Colleges
+                <Search className="group-hover:scale-110 transition-transform" size={24} />
+              </button>
+            </div>
+
+            <div className="mt-16">
+              <button
+                onClick={() => setCurrentPage('coach-login')}
+                className="text-blue-200 hover:text-white underline text-lg transition-colors mr-6"
+              >
+                College Coach Login
+              </button>
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-black to-transparent z-10"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentPage === 'admin-login') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900 flex items-center justify-center">
+        <div className="max-w-md w-full mx-6">
+          <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+            <div className="text-center mb-8">
+              <div className="w-20 h-20 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Shield className="text-white" size={40} />
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-2">Admin Access</h2>
+              <p className="text-blue-200">Enter password to manage colleges</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">Admin Password</label>
+                <input
+                  type="password"
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAdminLogin()}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="Enter password"
+                />
+              </div>
+
+              <button
+                onClick={handleAdminLogin}
+                className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg font-bold hover:from-orange-600 hover:to-red-600 transition-all shadow-lg"
+              >
+                Login as Admin
+              </button>
+
+              <button
+                onClick={() => setCurrentPage('landing')}
+                className="w-full text-blue-200 hover:text-white transition-colors"
+              >
+                ← Back to Home
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentPage === 'coach-login') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-blue-900 flex items-center justify-center">
+        <div className="max-w-md w-full mx-6">
+          <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+            <div className="text-center mb-8">
+              <div className="w-20 h-20 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="text-white" size={40} />
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-2">College Coach Login</h2>
+              <p className="text-blue-200">Access your recruiting dashboard</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">Email</label>
+                <input
+                  type="email"
+                  value={coachEmail}
+                  onChange={(e) => setCoachEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  placeholder="coach@college.edu"
+                />
+              </div>
+
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">Password</label>
+                <input
+                  type="password"
+                  value={coachPassword}
+                  onChange={(e) => setCoachPassword(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleCoachLogin()}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  placeholder="Enter password"
+                />
+              </div>
+
+              <button
+                onClick={handleCoachLogin}
+                className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-lg font-bold hover:from-purple-600 hover:to-blue-600 transition-all shadow-lg"
+              >
+                Login
+              </button>
+
+              <button
+                onClick={() => setCurrentPage('landing')}
+                className="w-full text-blue-200 hover:text-white transition-colors"
+              >
+                ← Back to Home
+              </button>
+
+              <div className="mt-6 p-4 bg-blue-500 bg-opacity-20 rounded-lg border border-blue-400 border-opacity-30">
+                <p className="text-blue-100 text-sm mb-2"><strong>Demo Accounts:</strong></p>
+                <p className="text-blue-200 text-xs">coach@ucberkeley.edu / berkeley123</p>
+                <p className="text-blue-200 text-xs">coach@asu.edu / asu123</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentPage === 'signup') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-purple-900">
+        <nav className="bg-black bg-opacity-50 backdrop-blur-md border-b border-blue-400 shadow-lg">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                  <Users className="text-white" size={24} />
+                </div>
+                <h1 className="text-2xl font-bold text-white">RollerRecruit</h1>
+              </div>
+              <button
+                onClick={() => setCurrentPage('landing')}
+                className="text-blue-200 hover:text-white transition-colors"
+              >
+                ← Back to Home
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div className="max-w-2xl mx-auto px-6 py-16">
+          <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+            {!hasPaid ? (
+              <div className="text-center">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Lock className="text-white" size={40} />
+                </div>
+                <h2 className="text-4xl font-bold text-white mb-4">Create Your Player Profile</h2>
+                <p className="text-blue-100 text-lg mb-8">
+                  Get discovered by college coaches and scouts nationwide
+                </p>
+
+                <div className="bg-white bg-opacity-20 rounded-xl p-8 mb-8 border border-white border-opacity-30">
+                  <h3 className="text-2xl font-bold text-white mb-4">What You Get:</h3>
+                  <ul className="text-left text-blue-100 space-y-3 text-lg">
+                    <li className="flex items-start gap-3">
+                      <span className="text-green-400 text-2xl">✓</span>
+                      <span>Complete player profile with stats and highlight videos</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="text-green-400 text-2xl">✓</span>
+                      <span>Searchable by college coaches and scouts</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="text-green-400 text-2xl">✓</span>
+                      <span>Direct messaging with college programs</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="text-green-400 text-2xl">✓</span>
+                      <span>Access to all college program information</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="text-green-400 text-2xl">✓</span>
+                      <span>Lifetime profile access and updates</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-6 mb-8">
+                  <div className="text-white">
+                    <p className="text-lg mb-2">One-time payment</p>
+                    <p className="text-5xl font-black mb-2">$2.99</p>
+                    <p className="text-green-100">Lifetime access • No recurring fees</p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleStripePayment}
+                  className="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-5 rounded-xl text-xl font-bold hover:from-blue-600 hover:to-blue-700 transition-all shadow-xl flex items-center justify-center gap-3 hover:scale-105 transform"
+                >
+                  <CreditCard size={24} />
+                  Pay with Stripe
+                </button>
+
+                <p className="text-blue-200 text-sm mt-4">
+                  Secure payment processing powered by Stripe
+                </p>
+              </div>
+            ) : (
+              <div className="text-center">
+                <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <span className="text-white text-4xl">✓</span>
+                </div>
+                <h2 className="text-4xl font-bold text-white mb-4">Payment Successful!</h2>
+                <p className="text-blue-100 text-lg mb-8">
+                  Now create your player profile
+                </p>
+                <button
+                  onClick={() => {
+                    setCurrentPage('app');
+                    setCurrentView('createProfile');
+                  }}
+                  className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:from-blue-600 hover:to-blue-700 transition-all shadow-xl"
+                >
+                  Create My Profile
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentPage === 'colleges') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-800 to-blue-900">
+        <nav className="bg-black bg-opacity-50 backdrop-blur-md border-b border-purple-400 shadow-lg">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                  <Users className="text-white" size={24} />
+                </div>
+                <h1 className="text-2xl font-bold text-white">RollerRecruit</h1>
+              </div>
+              <button
+                onClick={() => {
+                  setCurrentPage('landing');
+                  setSelectedCollege(null);
+                }}
+                className="text-purple-200 hover:text-white transition-colors"
+              >
+                ← Back to Home
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div className="max-w-7xl mx-auto px-6 py-12">
+          {!selectedCollege ? (
+            <>
+              <h2 className="text-4xl font-bold text-white mb-8 text-center">College Roller Hockey Programs</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {colleges.map(college => (
+                  <div
+                    key={college.id}
+                    onClick={() => setSelectedCollege(college)}
+                    className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-8 border border-white border-opacity-20 hover:bg-opacity-20 transition-all cursor-pointer hover:scale-105 transform"
+                  >
+                    {college.logoImage ? (
+                      <div className="w-32 h-32 mx-auto mb-4 rounded-lg overflow-hidden bg-white">
+                        <img src={college.logoImage} alt={college.name} className="w-full h-full object-contain" />
+                      </div>
+                    ) : (
+                      <div className="text-8xl mb-4 text-center">{college.logo}</div>
+                    )}
+                    <h3 className="text-2xl font-bold text-white mb-2 text-center">{college.name}</h3>
+                    <p className="text-purple-100 text-center mb-4">{college.location}</p>
+                    <div className="text-center">
+                      <span className="inline-block bg-purple-500 bg-opacity-50 px-4 py-2 rounded-full text-white text-sm font-semibold">
+                        {college.division}
+                      </span>
+                    </div>
+                    <p className="text-blue-100 text-center mt-4">Click to view program details</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div>
+              <button
+                onClick={() => setSelectedCollege(null)}
+                className="text-purple-200 hover:text-white mb-6 flex items-center gap-2 text-lg"
+              >
+                ← Back to All Colleges
+              </button>
+
+              <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+                <div className="flex items-start gap-8 mb-8">
+                  {selectedCollege.logoImage ? (
+                    <div className="w-40 h-40 rounded-lg overflow-hidden bg-white flex-shrink-0">
+                      <img src={selectedCollege.logoImage} alt={selectedCollege.name} className="w-full h-full object-contain" />
+                    </div>
+                  ) : (
+                    <div className="text-9xl flex-shrink-0">{selectedCollege.logo}</div>
+                  )}
+                  <div className="flex-1">
+                    <h2 className="text-5xl font-bold text-white mb-3">{selectedCollege.name}</h2>
+                    <p className="text-2xl text-purple-200 mb-2">{selectedCollege.location}</p>
+                    <span className="inline-block bg-purple-500 bg-opacity-50 px-5 py-2 rounded-full text-white text-lg font-semibold">
+                      {selectedCollege.division}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                    <h3 className="text-2xl font-bold text-white mb-3">About the Program</h3>
+                    <p className="text-blue-100 text-lg leading-relaxed">{selectedCollege.description}</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                      <h4 className="text-xl font-bold text-white mb-3">Head Coach</h4>
+                      <p className="text-blue-100 text-lg">{selectedCollege.coach}</p>
+                    </div>
+
+                    <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                      <h4 className="text-xl font-bold text-white mb-3">Season</h4>
+                      <p className="text-blue-100 text-lg">{selectedCollege.season}</p>
+                    </div>
+
+                    <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                      <h4 className="text-xl font-bold text-white mb-3">Roster Size</h4>
+                      <p className="text-blue-100 text-lg">{selectedCollege.roster}</p>
+                    </div>
+
+                    <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                      <h4 className="text-xl font-bold text-white mb-3">Championships</h4>
+                      <p className="text-blue-100 text-lg">{selectedCollege.championships}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white bg-opacity-10 rounded-xl p-6">
+                    <h4 className="text-xl font-bold text-white mb-3">Facilities</h4>
+                    <p className="text-blue-100 text-lg">{selectedCollege.facilities}</p>
+                  </div>
+
+                  <button
+                    onClick={() => handleSendMessage(selectedCollege.coach, "Prospective Player")}
+                    className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-xl text-lg font-bold hover:from-purple-600 hover:to-pink-600 transition-all shadow-xl flex items-center justify-center gap-3"
+                  >
+                    <MessageCircle size={24} />
+                    Contact Program
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-purple-900">
+      <nav className="bg-black bg-opacity-50 backdrop-blur-md border-b border-blue-400 shadow-lg">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                <Users className="text-white" size={24} />
+              </div>
+              <h1 className="text-2xl font-bold text-white">RollerRecruit</h1>
+            </div>
+            <div className="flex gap-3 items-center">
+              <span className="text-blue-100">
+                {isAdmin ? '👑 Admin' : isCoach ? `🏒 ${loggedInCoach.collegeName}` : 'Player'}
+              </span>
+              <button
+                onClick={() => {
+                  setCurrentPage('landing');
+                  setCurrentView('home');
+                  setIsAdmin(false);
+                  setIsCoach(false);
+                  setLoggedInCoach(null);
+                }}
+                className="px-4 py-2 rounded-lg bg-white bg-opacity-20 text-white hover:bg-opacity-30 transition-all"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {currentView === 'home' && isCoach && (
+          <div>
+            <div className="flex justify-between items-center mb-8">
+              <div>
+                <h2 className="text-3xl font-bold text-white">{loggedInCoach.collegeName}</h2>
+                <p className="text-blue-200">Coach Dashboard</p>
+              </div>
+            </div>
+
+            <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-6 mb-6 border border-white border-opacity-20">
+              <h3 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                <Search size={24} /> Search Player Recruits
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Position</label>
+                  <select
+                    value={searchFilters.position}
+                    onChange={(e) => setSearchFilters({...searchFilters, position: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  >
+                    <option value="all" className="bg-gray-800">All Positions</option>
+                    {positions.map(pos => <option key={pos} value={pos} className="bg-gray-800">{pos}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Graduating Year</label>
+                  <select
+                    value={searchFilters.gradYear}
+                    onChange={(e) => setSearchFilters({...searchFilters, gradYear: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  >
+                    <option value="all" className="bg-gray-800">All Years</option>
+                    {years.map(yr => <option key={yr} value={yr} className="bg-gray-800">{yr}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {filteredPlayers.length > 0 ? (
+                  filteredPlayers.map(player => (
+                    <div key={player.id} className="bg-white bg-opacity-20 rounded-lg p-6 border border-white border-opacity-30 hover:bg-opacity-30 transition-all">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="text-2xl font-bold text-white mb-3">{player.name}</h4>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                            <p className="text-blue-100"><strong>Height:</strong> {player.height}</p>
+                            <p className="text-blue-100"><strong>Weight:</strong> {player.weight} lbs</p>
+                            <p className="text-blue-100"><strong>Grad Year:</strong> {player.gradYear}</p>
+                            <p className="text-blue-100"><strong>Position:</strong> {player.position}</p>
+                            <p className="text-blue-100"><strong>Shoots:</strong> {player.shotHand}</p>
+                            <p className="text-blue-100"><strong>Location:</strong> {player.location}</p>
+                            <p className="text-blue-100"><strong>Roller Team:</strong> {player.currentTeam}</p>
+                            {player.iceTeam && <p className="text-blue-100"><strong>Ice Team:</strong> {player.iceTeam}</p>}
+                          </div>
+                          <p className="text-blue-50 mb-3 leading-relaxed">{player.bio}</p>
+                          {player.videoUrl && (
+                            <a href={player.videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">
+                              View Highlight Video
+                            </a>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => handleSendMessage(player.name, loggedInCoach.collegeName)}
+                          className="bg-purple-500 text-white px-5 py-2 rounded-lg flex items-center gap-2 hover:bg-purple-600 transition-all ml-4"
+                        >
+                          <MessageCircle size={18} /> Contact
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-12">
+                    <p className="text-blue-200 text-lg">No players found matching your criteria</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'home' && isAdmin && (
+          <div>
+            <div className="flex justify-between items-center mb-8">
+              <h2 className="text-3xl font-bold text-white">Admin Dashboard</h2>
+              <button
+                onClick={() => setCurrentView('addCollege')}
+                className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg flex items-center gap-2 hover:from-orange-600 hover:to-red-600 transition-all shadow-lg"
+              >
+                <Plus size={20} /> Add College Program
+              </button>
+            </div>
+
+            <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-6 border border-white border-opacity-20">
+              <h3 className="text-xl font-semibold text-white mb-4">Manage College Programs</h3>
+              <div className="space-y-4">
+                {colleges.map(college => (
+                  <div key={college.id} className="bg-white bg-opacity-20 rounded-lg p-6 border border-white border-opacity-30">
+                    <div className="flex justify-between items-start">
+                      <div className="flex gap-4 flex-1">
+                        {college.logoImage ? (
+                          <div className="w-24 h-24 rounded-lg overflow-hidden bg-white flex-shrink-0">
+                            <img src={college.logoImage} alt={college.name} className="w-full h-full object-contain" />
+                          </div>
+                        ) : (
+                          <div className="text-6xl flex-shrink-0">{college.logo}</div>
+                        )}
+                        <div className="flex-1">
+                          <h4 className="text-2xl font-bold text-white mb-2">{college.name}</h4>
+                          <p className="text-blue-100 mb-1"><strong>Coach:</strong> {college.coach}</p>
+                          <p className="text-blue-100 mb-1"><strong>Location:</strong> {college.location}</p>
+                          <p className="text-blue-100"><strong>Division:</strong> {college.division}</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteCollege(college.id)}
+                        className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-all"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'addCollege' && isAdmin && (
+          <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-8 border border-white border-opacity-20 max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-white mb-6">Add New College Program</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">College Name</label>
+                <input
+                  type="text"
+                  value={newCollege.name}
+                  onChange={(e) => setNewCollege({...newCollege, name: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="University Name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">Logo Emoji</label>
+                <input
+                  type="text"
+                  value={newCollege.logo}
+                  onChange={(e) => setNewCollege({...newCollege, logo: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="🐻 (fallback if no image)"
+                />
+              </div>
+
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">Logo Image URL (Recommended)</label>
+                <input
+                  type="text"
+                  value={newCollege.logoImage}
+                  onChange={(e) => setNewCollege({...newCollege, logoImage: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="https://example.com/logo.png"
+                />
+                <p className="text-orange-200 text-sm mt-1">Upload your logo to a service like Imgur or use a direct image URL</p>
+                {newCollege.logoImage && (
+                  <div className="mt-3 w-32 h-32 rounded-lg overflow-hidden bg-white">
+                    <img src={newCollege.logoImage} alt="Preview" className="w-full h-full object-contain" />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-orange-100 mb-2 font-medium">Head Coach</label>
+                  <input
+                    type="text"
+                    value={newCollege.coach}
+                    onChange={(e) => setNewCollege({...newCollege, coach: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    placeholder="Coach Name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-orange-100 mb-2 font-medium">Location</label>
+                  <input
+                    type="text"
+                    value={newCollege.location}
+                    onChange={(e) => setNewCollege({...newCollege, location: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    placeholder="City, State"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">Division</label>
+                <input
+                  type="text"
+                  value={newCollege.division}
+                  onChange={(e) => setNewCollege({...newCollege, division: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="Division I"
+                />
+              </div>
+
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">Description</label>
+                <textarea
+                  value={newCollege.description}
+                  onChange={(e) => setNewCollege({...newCollege, description: e.target.value})}
+                  rows="3"
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="Program description..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-orange-100 mb-2 font-medium">Facilities</label>
+                <input
+                  type="text"
+                  value={newCollege.facilities}
+                  onChange={(e) => setNewCollege({...newCollege, facilities: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="Facility information"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-orange-100 mb-2 font-medium">Roster Size</label>
+                  <input
+                    type="text"
+                    value={newCollege.roster}
+                    onChange={(e) => setNewCollege({...newCollege, roster: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    placeholder="22 players"
+                  />
+                </div>
+                <div>
+                  <label className="block text-orange-100 mb-2 font-medium">Championships</label>
+                  <input
+                    type="text"
+                    value={newCollege.championships}
+                    onChange={(e) => setNewCollege({...newCollege, championships: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    placeholder="3x Champions"
+                  />
+                </div>
+                <div>
+                  <label className="block text-orange-100 mb-2 font-medium">Season</label>
+                  <input
+                    type="text"
+                    value={newCollege.season}
+                    onChange={(e) => setNewCollege({...newCollege, season: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    placeholder="Aug - April"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={handleCreateCollege}
+                  className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-orange-600 hover:to-red-600 transition-all shadow-lg"
+                >
+                  Add College
+                </button>
+                <button
+                  onClick={() => setCurrentView('home')}
+                  className="px-6 py-3 rounded-lg bg-white bg-opacity-20 text-white hover:bg-opacity-30 transition-all border border-white border-opacity-30"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'createProfile' && (
+          <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-8 border border-white border-opacity-20 max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-white mb-6">Create Player Profile</h2>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Full Name</label>
+                  <input
+                    type="text"
+                    value={newPlayer.name}
+                    onChange={(e) => setNewPlayer({...newPlayer, name: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="John Doe"
+                  />
+                </div>
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Height</label>
+                  <input
+                    type="text"
+                    value={newPlayer.height}
+                    onChange={(e) => setNewPlayer({...newPlayer, height: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="5'10&quot;"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Weight (lbs)</label>
+                  <input
+                    type="number"
+                    value={newPlayer.weight}
+                    onChange={(e) => setNewPlayer({...newPlayer, weight: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="170"
+                  />
+                </div>
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Graduating Year</label>
+                  <select
+                    value={newPlayer.gradYear}
+                    onChange={(e) => setNewPlayer({...newPlayer, gradYear: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  >
+                    <option value="" className="bg-gray-800">Select Year</option>
+                    {years.map(yr => <option key={yr} value={yr} className="bg-gray-800">{yr}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Position</label>
+                  <select
+                    value={newPlayer.position}
+                    onChange={(e) => setNewPlayer({...newPlayer, position: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  >
+                    <option value="" className="bg-gray-800">Select Position</option>
+                    {positions.map(pos => <option key={pos} value={pos} className="bg-gray-800">{pos}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Shot Hand</label>
+                  <select
+                    value={newPlayer.shotHand}
+                    onChange={(e) => setNewPlayer({...newPlayer, shotHand: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  >
+                    <option value="" className="bg-gray-800">Select Hand</option>
+                    {hands.map(hand => <option key={hand} value={hand} className="bg-gray-800">{hand}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">Location</label>
+                <input
+                  type="text"
+                  value={newPlayer.location}
+                  onChange={(e) => setNewPlayer({...newPlayer, location: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  placeholder="City, State"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Current Roller Team</label>
+                  <input
+                    type="text"
+                    value={newPlayer.currentTeam}
+                    onChange={(e) => setNewPlayer({...newPlayer, currentTeam: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="Team name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-blue-100 mb-2 font-medium">Current Ice Team (Optional)</label>
+                  <input
+                    type="text"
+                    value={newPlayer.iceTeam}
+                    onChange={(e) => setNewPlayer({...newPlayer, iceTeam: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    placeholder="Optional"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">Highlight Video URL</label>
+                <input
+                  type="text"
+                  value={newPlayer.videoUrl}
+                  onChange={(e) => setNewPlayer({...newPlayer, videoUrl: e.target.value})}
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  placeholder="https://youtube.com/..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-blue-100 mb-2 font-medium">About & Roller Experience</label>
+                <textarea
+                  value={newPlayer.bio}
+                  onChange={(e) => setNewPlayer({...newPlayer, bio: e.target.value})}
+                  rows="5"
+                  className="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  placeholder="Tell coaches about yourself, your playing style, and roller hockey experience..."
+                />
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={handleCreatePlayer}
+                  className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg"
+                >
+                  Create Profile
+                </button>
+                <button
+                  onClick={() => setCurrentView('home')}
+                  className="px-6 py-3 rounded-lg bg-white bg-opacity-20 text-white hover:bg-opacity-30 transition-all border border-white border-opacity-30"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'home' && !isAdmin && (
+          <div>
+            <h2 className="text-3xl font-bold text-white mb-8">Player Dashboard</h2>
+            <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-6 mb-8 border border-white border-opacity-20">
+              <h3 className="text-xl font-semibold text-white mb-4">Browse College Programs</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {colleges.map(college => (
+                  <div
+                    key={college.id}
+                    className="bg-white bg-opacity-20 rounded-lg p-5 border border-white border-opacity-30 hover:bg-opacity-30 transition-all cursor-pointer"
+                    onClick={() => {
+                      setSelectedCollege(college);
+                      setCurrentPage('colleges');
+                    }}
+                  >
+                    {college.logoImage ? (
+                      <div className="w-24 h-24 mx-auto mb-3 rounded-lg overflow-hidden bg-white">
+                        <img src={college.logoImage} alt={college.name} className="w-full h-full object-contain" />
+                      </div>
+                    ) : (
+                      <div className="text-6xl mb-3 text-center">{college.logo}</div>
+                    )}
+                    <h4 className="font-bold text-white text-lg mb-2 text-center">{college.name}</h4>
+                    <p className="text-blue-100 text-sm mb-1 text-center">{college.location}</p>
+                    <p className="text-blue-100 text-sm mb-3 text-center">{college.division}</p>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSendMessage(college.coach, "Current Player");
+                      }}
+                      className="bg-blue-500 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-600 transition-all w-full justify-center"
+                    >
+                      <Send size={16} /> Message Coach
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
